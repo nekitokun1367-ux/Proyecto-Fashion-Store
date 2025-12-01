@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Inicio - Fashion Store{% endblock %}
+
+{% block content %}
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500&display=swap');
+
+    :root {
+        --font-serif: 'Playfair Display', serif;
+        --font-sans: 'Poppins', sans-serif;
+        --color-black: #1a1a1a;
+        --color-gold: #d4af37;
+    }
+
+    body { font-family: var(--font-sans); background-color: #fff; }
+
+    .btn-logout-fashion {
+        border: 1px solid var(--color-black);
+        background: transparent;
+        color: var(--color-black);
+        border-radius: 50px;
+        padding: 5px 20px;
+        font-size: 0.85rem;
+        transition: 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .btn-logout-fashion:hover {
+        background: var(--color-black);
+        color: white;
+    }
+
+    .fashion-hero {
+        background-color: var(--color-black);
+        color: white;
+        padding: 4rem 1rem;
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+    .hero-title { font-family: var(--font-serif); font-size: 3rem; margin-bottom: 0.5rem; }
+    
+    .search-input-fashion {
+        padding: 12px 20px; border-radius: 30px; border: none; width: 60%; max-width: 400px; font-family: var(--font-sans);
+    }
+    .search-btn-fashion {
+        padding: 12px 25px; border-radius: 30px; border: none; background: var(--color-gold); color: white; font-weight: bold; margin-left: -40px;
+    }
+
+    .boutique-card {
+        border: none;
+        background: #fff;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #f0f0f0;
+    }
+    .boutique-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+        border-color: transparent;
+    }
+
+    .image-frame {
+        position: relative;
+        width: 100%;
+        padding-bottom: 120%; 
+        overflow: hidden;
+        background-color: #f9f9f9;
+    }
+    .boutique-img {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    .boutique-card:hover .boutique-img { transform: scale(1.05); }
+
+    .delete-icon {
+        position: absolute; top: 10px; right: 10px;
+        background: white; color: #dc3545;
+        width: 30px; height: 30px; border-radius: 50%;
+        border: none; z-index: 10;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .discount-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background-color: #dc3545;
+        color: white;
+        padding: 3px 8px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        border-radius: 4px;
+        z-index: 5;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .card-body-fashion {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .product-sku { font-size: 0.75rem; color: #999; text-transform: uppercase; letter-spacing: 1px; }
+    .product-title { 
+        font-family: var(--font-serif); font-size: 1.25rem; color: var(--color-black); 
+        text-decoration: none; margin-bottom: 0.5rem; display: block;
+    }
+    .product-desc { font-size: 0.85rem; color: #666; margin-bottom: 1rem; line-height: 1.4; }
+    
+    .price-box {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 1rem;
+        font-size: 0.85rem;
+    }
+    .old-price {
+        text-decoration: line-through;
+        color: #999;
+        font-size: 0.9rem;
+        margin-right: 5px;
+    }
+    .final-price { font-size: 1.1rem; font-weight: 700; color: var(--color-black); }
+    .final-price.sale { color: #dc3545; } 
+
+    .cart-controls {
+        margin-top: auto;
+        display: flex;
+        gap: 5px;
+    }
+    .qty-input {
+        width: 60px; text-align: center; border: 1px solid #ddd; border-radius: 5px;
+    }
+    .btn-add-fashion {
+        flex: 1;
+        background: var(--color-black); color: white; border: none; border-radius: 5px;
+        text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;
+        transition: 0.2s;
+    }
+    .btn-add-fashion:hover { background: var(--color-gold); color: black; }
+
+    .fade-in-up {
+        animation: fadeInUp 0.8s ease backwards;
+    }
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+</style>
+
+<div class="container mt-3 text-end">
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-logout-fashion">Cerrar sesión</button>
+    </form>
+</div>
+
+<header class="fashion-hero mt-3">
+    <h1 class="hero-title">FASHION STORE</h1>
+    <p>Colección Exclusiva & Precios Únicos</p>
+    
+    <form method="get" action="{% url 'index' %}" class="mt-4">
+        <input type="text" name="q" class="search-input-fashion" placeholder="Buscar por nombre, SKU..." value="{{ query }}">
+        <button type="submit" class="search-btn-fashion">🔍</button>
+    </form>
+</header>
+
+<div class="container pb-5">
+    <div class="row">
+      {% if productos %}
+        {% for producto in productos %}
+        <div class="col-sm-6 col-md-4 col-lg-3 mb-4 fade-in-up" style="animation-delay: {{ forloop.counter0|add:1 }}00ms;">
+            
+            <div class="boutique-card shadow-sm">
+                
+                <div class="image-frame">
+                    {% if producto.usuario == request.user %}
+                        <form method="post" action="{% url 'eliminar_producto' producto.id %}" onsubmit="return confirm('¿Borrar publicación?');">
+                            {% csrf_token %}
+                            <button type="submit" class="delete-icon" title="Eliminar">✕</button>
+                        </form>
+                    {% endif %}
+
+                    {% if producto.tiene_descuento %}
+                        <div class="discount-badge">-{{ producto.descuento }}%</div>
+                    {% endif %}
+
+                    <a href="{% url 'detalle_producto' producto.id %}">
+                        <img src="{{ producto.imagen_src }}" class="boutique-img" alt="{{ producto.nombre }}">
+                    </a>
+
+                    {% if producto.promedio %}
+                    <div style="position: absolute; bottom: 10px; left: 10px; background: rgba(255,255,255,0.9); padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;">
+                        ★ {{ producto.promedio|floatformat:1 }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-body-fashion">
+                    
+                    <div class="product-sku mb-1">
+                        ID: {{ producto.id }} | SKU: {{ producto.sku }}
+                    </div>
+
+                    <a href="{% url 'detalle_producto' producto.id %}" class="product-title">
+                        {{ producto.nombre }}
+                    </a>
+
+                    <p class="product-desc">
+                        {{ producto.descripcion|default:"Sin descripción"|truncatechars:60 }}
+                    </p>
+
+                    <div class="price-box">
+                        {% if producto.tiene_descuento %}
+                            <div class="text-center mb-2 border-bottom pb-1">
+                                <span class="old-price">${{ producto.precio }}</span>
+                                <span class="text-danger fw-bold">AHORA</span>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between text-muted">
+                            <span>Neto:</span> 
+                            <span>${{ producto.precio_neto_descontado }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted">
+                            <span>IVA (19%):</span> <span>${{ producto.iva }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between border-top mt-1 pt-1">
+                            <strong>Total:</strong> 
+                            <span class="final-price {% if producto.tiene_descuento %}sale{% endif %}">
+                                ${{ producto.precio_con_iva }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <p class="text-muted mb-3" style="font-size: 0.75rem;">
+                        Vendedor: {% if producto.usuario %} {{ producto.usuario.username }} {% else %} Admin {% endif %}
+                    </p>
+
+                    <form method="post" action="{% url 'agregar_carrito' producto.id %}" class="cart-controls">
+                        {% csrf_token %}
+                        <input type="number" name="qty" value="1" min="1" class="form-control qty-input">
+                        <button type="submit" class="btn btn-add-fashion">
+                            Agregar
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="col-12 text-center py-5">
+            <h3 class="text-muted">No hay productos disponibles.</h3>
+        </div>
+      {% endif %}
+    </div>
+</div>
+
+{% endblock %}

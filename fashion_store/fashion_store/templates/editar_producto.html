@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Editar Prenda - Fashion Store{% endblock %}
+
+{% block content %}
+
+<style>
+    .edit-container {
+        max-width: 800px;
+        margin: 3rem auto;
+        background: white;
+        padding: 3rem;
+        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    }
+
+    .edit-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        border-bottom: 1px solid #f0f0f0;
+        padding-bottom: 2rem;
+    }
+    .edit-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        color: #1a1a1a;
+    }
+    .edit-subtitle {
+        color: #888;
+        font-size: 0.9rem;
+    }
+
+    .form-group { margin-bottom: 1.5rem; }
+    
+    .form-label-fashion {
+        display: block;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #888;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+
+    .form-control-fashion {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+        font-family: 'Poppins', sans-serif;
+        transition: border-color 0.3s;
+        background-color: #fcfcfc;
+    }
+    .form-control-fashion:focus {
+        border-color: #1a1a1a;
+        outline: none;
+        background-color: #fff;
+    }
+
+    .image-edit-area {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 2rem;
+        align-items: stretch;
+    }
+
+    .current-img-wrapper {
+        flex: 1;
+        text-align: center;
+        background: #f9f9f9;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #eee;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    
+    .current-img-label {
+        font-size: 0.7rem; color: #999; text-transform: uppercase; margin-bottom: 10px; display: block;
+    }
+
+    .current-img {
+        max-width: 100%;
+        max-height: 200px;
+        object-fit: contain;
+        border-radius: 4px;
+        margin: auto;
+    }
+
+    .file-upload-wrapper {
+        flex: 1;
+        position: relative;
+        border: 2px dashed #ddd;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        background-color: #fff;
+        transition: 0.3s;
+        cursor: pointer;
+        min-height: 200px;
+        overflow: hidden;
+    }
+    .file-upload-wrapper:hover {
+        border-color: #d4af37;
+        background-color: #fffbf0;
+    }
+    
+    .file-upload-input {
+        position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+        opacity: 0; cursor: pointer; z-index: 10;
+    }
+    
+    .upload-content { text-align: center; pointer-events: none; }
+    .upload-icon { font-size: 1.5rem; color: #ccc; margin-bottom: 5px; }
+    .upload-text { font-size: 0.8rem; color: #666; }
+
+    #preview-new-img {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        object-fit: contain; padding: 10px;
+        display: none; z-index: 5; background: white; border-radius: 8px;
+    }
+
+    .btn-save {
+        width: 100%;
+        background-color: #1a1a1a;
+        color: white;
+        padding: 15px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 600;
+        border: none;
+        margin-top: 1rem;
+        transition: 0.3s;
+    }
+    .btn-save:hover { background-color: #198754; color: white; }
+
+    .btn-cancel {
+        display: block; text-align: center; margin-top: 1.5rem;
+        color: #999; text-decoration: none; font-size: 0.85rem;
+    }
+    .btn-cancel:hover { color: #1a1a1a; }
+
+    @media (max-width: 768px) {
+        .image-edit-area { flex-direction: column; }
+        .current-img { max-height: 250px; }
+        .file-upload-wrapper { min-height: 150px; }
+    }
+</style>
+
+<div class="container">
+    <div class="edit-container">
+        
+        <div class="edit-header">
+            <h1 class="edit-title">Editar Prenda</h1>
+            <p class="edit-subtitle">Actualiza precios y crea ofertas irresistibles.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label-fashion">Gestión de Imagen</label>
+                
+                <div class="image-edit-area">
+                    <div class="current-img-wrapper">
+                        <span class="current-img-label">Imagen Actual</span>
+                        {% if producto.imagen %}
+                            <img src="{{ producto.imagen.url }}" class="current-img" alt="Actual">
+                        {% else %}
+                            <div class="text-muted small">Sin imagen asignada</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="file-upload-wrapper">
+                        <input type="file" name="imagen" class="file-upload-input" accept="image/*" onchange="previewFile()">
+                        
+                        <div class="upload-content" id="upload-content">
+                            <div class="upload-icon">↺</div>
+                            <div class="upload-text">Click para reemplazar foto</div>
+                            <div class="text-muted small mt-1" style="font-size: 0.6rem;">(Deja vacío para mantener la actual)</div>
+                        </div>
+                        
+                        <img id="preview-new-img" alt="Nueva vista previa">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label-fashion">Nombre de la Prenda</label>
+                <input type="text" name="nombre" class="form-control-fashion" 
+                       value="{{ producto.nombre }}" required>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="form-label-fashion">Precio Original (Neto)</label>
+                        <input type="number" name="precio" class="form-control-fashion" 
+                               value="{{ producto.precio }}" min="1" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="form-label-fashion text-danger">Descuento (%)</label>
+                        <input type="number" name="descuento" class="form-control-fashion border-danger" 
+                               value="{{ producto.descuento }}" min="0" max="100" placeholder="0">
+                        <small class="text-muted" style="font-size: 0.7rem;">Ingresa un número del 0 al 100.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label-fashion">Descripción</label>
+                <textarea name="descripcion" rows="5" class="form-control-fashion" required>{{ producto.descripcion }}</textarea>
+            </div>
+
+            <button type="submit" class="btn-save">
+                Guardar Cambios
+            </button>
+
+            <a href="{% url 'mis_publicaciones' %}" class="btn-cancel">Cancelar</a>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    function previewFile() {
+        const preview = document.getElementById('preview-new-img');
+        const content = document.getElementById('upload-content');
+        const file = document.querySelector('input[type=file]').files[0];
+        const reader = new FileReader();
+
+        reader.addEventListener("load", function () {
+            preview.src = reader.result;
+            preview.style.display = "block";
+            content.style.opacity = "0";
+        }, false);
+
+        if (file) {
+            reader.readAsDataURL(file);
+        }
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Mi Colección - Fashion Store{% endblock %}
+
+{% block content %}
+
+<style>
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 3rem;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 1.5rem;
+    }
+    
+    .dashboard-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        margin: 0;
+        color: #1a1a1a;
+    }
+    
+    .dashboard-subtitle {
+        color: #888;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .btn-create {
+        background-color: #1a1a1a;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.3s;
+        border-radius: 4px;
+    }
+    .btn-create:hover {
+        background-color: #d4af37;
+        color: white;
+    }
+
+    .manage-card {
+        border: none;
+        background: white;
+        height: 100%;
+        transition: transform 0.3s;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        display: flex;
+        flex-direction: column;
+    }
+    .manage-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+    }
+
+    .manage-img-container {
+        position: relative;
+        width: 100%;
+        padding-bottom: 100%; 
+        overflow: hidden;
+        background-color: #f9f9f9;
+    }
+    
+    .manage-img {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s;
+    }
+    .manage-card:hover .manage-img {
+        transform: scale(1.05);
+    }
+
+    .status-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 5px 10px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-radius: 4px;
+        background: white;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        z-index: 2;
+    }
+    .status-approved { color: #198754; border-left: 3px solid #198754; }
+    .status-pending { color: #ffc107; border-left: 3px solid #ffc107; }
+    .status-rejected { color: #dc3545; border-left: 3px solid #dc3545; }
+
+    .card-body-manage {
+        padding: 1.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .manage-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #1a1a1a;
+    }
+
+    .manage-meta {
+        font-size: 0.75rem;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1rem;
+    }
+
+    .price-summary {
+        font-size: 0.9rem;
+        color: #555;
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+    }
+
+    .manage-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: auto;
+        border-top: 1px solid #f0f0f0;
+        padding-top: 1rem;
+    }
+
+    .btn-action-outline {
+        flex: 1;
+        text-align: center;
+        font-size: 0.8rem;
+        padding: 8px;
+        border: 1px solid #e0e0e0;
+        color: #666;
+        text-decoration: none;
+        transition: 0.2s;
+        border-radius: 4px;
+    }
+    .btn-action-outline:hover {
+        border-color: #1a1a1a;
+        color: #1a1a1a;
+        background: #fff;
+    }
+    
+    .btn-delete-style {
+        border-color: #fadbd8;
+        color: #dc3545;
+        background: transparent;
+    }
+    .btn-delete-style:hover {
+        background: #fdf1f1;
+        border-color: #dc3545;
+        color: #dc3545;
+    }
+
+</style>
+
+<div class="container py-5">
+    
+    <div class="dashboard-header">
+        <div>
+            <h1 class="dashboard-title">Mi Colección</h1>
+            <p class="dashboard-subtitle">Administra el estado y precios de tus prendas.</p>
+        </div>
+        <a href="{% url 'publicar_ropa' %}" class="btn-create">
+            + Nueva Prenda
+        </a>
+    </div>
+
+    <div class="row">
+        {% if mis_productos %}
+            {% for producto in mis_productos %}
+            <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
+                <div class="manage-card">
+                    
+                    <div class="manage-img-container">
+                        {% if producto.imagen %}
+                            <img src="{{ producto.imagen.url }}" class="manage-img" alt="{{ producto.nombre }}">
+                        {% else %}
+                            <div class="manage-img d-flex align-items-center justify-content-center bg-light text-muted">
+                                <span>Sin Imagen</span>
+                            </div>
+                        {% endif %}
+                        
+                        {% if producto.estado == 'aprobado' %}
+                            <span class="status-badge status-approved">Publicado</span>
+                        {% elif producto.estado == 'pendiente' %}
+                            <span class="status-badge status-pending">En Revisión</span>
+                        {% elif producto.estado == 'rechazado' %}
+                            <span class="status-badge status-rejected">Rechazado</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-body-manage">
+                        
+                        <div class="manage-meta">
+                            ID: {{ producto.id }} | SKU: {{ producto.sku|default:"N/A" }}
+                        </div>
+
+                        <h3 class="manage-title" title="{{ producto.nombre }}">{{ producto.nombre }}</h3>
+                        
+                        <div class="price-summary">
+                            <div class="d-flex justify-content-between">
+                                <span>Neto:</span> <strong>${{ producto.precio }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between text-success">
+                                <span>Total c/IVA:</span> <strong>${{ producto.precio_con_iva }}</strong>
+                            </div>
+                        </div>
+
+                        <p class="small text-muted mb-3" style="line-height: 1.2; font-size: 0.75rem;">
+                            {% if producto.estado == 'pendiente' %}
+                                ⏳ Tu prenda está siendo revisada por el equipo.
+                            {% elif producto.estado == 'rechazado' %}
+                                ⚠️ Prenda rechazada. Edítala para cumplir las normas.
+                            {% else %}
+                                ✅ Visible en el catálogo principal.
+                            {% endif %}
+                        </p>
+
+                        <div class="manage-actions">
+                            <a href="{% url 'editar_producto' producto.id %}" class="btn-action-outline">
+                                ✎ Editar
+                            </a>
+                            
+                            <form method="post" action="{% url 'eliminar_producto' producto.id %}" class="flex-fill d-flex" onsubmit="return confirm('¿Estás seguro de eliminar esta prenda permanentemente?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-action-outline btn-delete-style w-100">
+                                    ✕
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            
+            <div class="col-12 text-center py-5">
+                <div style="font-size: 3rem; color: #eee; margin-bottom: 1rem;">👗</div>
+                <h3 style="font-family: 'Playfair Display', serif;">Tu colección está vacía</h3>
+                <p class="text-muted mb-4">Aún no has publicado ninguna prenda para la venta.</p>
+                <a href="{% url 'publicar_ropa' %}" class="btn-create">Publicar mi primera prenda</a>
+            </div>
+
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

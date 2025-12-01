@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block title %}Panel de Control - Fashion Store{% endblock %}
+
+{% block content %}
+
+<style>
+    .admin-container {
+        max-width: 1200px;
+        margin: 3rem auto;
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+    }
+
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        border-bottom: 1px solid #f0f0f0;
+        padding-bottom: 1.5rem;
+    }
+
+    .admin-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        color: #1a1a1a;
+        margin: 0;
+    }
+    
+    .admin-subtitle {
+        color: #888;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .table-admin {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px; 
+    }
+
+    .table-admin thead th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #999;
+        font-weight: 600;
+        padding: 1rem;
+        border: none;
+        text-align: left;
+    }
+
+    .table-admin tbody tr {
+        background-color: #fff;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .table-admin tbody tr:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        z-index: 2;
+        position: relative;
+    }
+
+    .table-admin td {
+        padding: 1.2rem 1rem;
+        vertical-align: middle;
+        border-top: 1px solid #f9f9f9;
+        border-bottom: 1px solid #f9f9f9;
+        font-size: 0.9rem;
+        color: #555;
+    }
+
+    .table-admin td:first-child {
+        border-left: 1px solid #f9f9f9;
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+    }
+    .table-admin td:last-child {
+        border-right: 1px solid #f9f9f9;
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+    }
+
+    .row-pending td {
+        background-color: #fffbf0; 
+        border-color: #fff8e1;
+    }
+    .row-pending td:first-child { border-left: 3px solid #ffc107; } 
+
+    .product-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.1rem;
+        color: #1a1a1a;
+        font-weight: 600;
+    }
+    .product-link {
+        font-size: 0.75rem;
+        color: #d4af37;
+        text-decoration: none;
+        text-transform: uppercase;
+        font-weight: 600;
+    }
+    .product-link:hover { text-decoration: underline; }
+
+    .badge-status {
+        padding: 5px 12px;
+        border-radius: 30px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .status-pendiente { background-color: #ffecb3; color: #856404; }
+    .status-aprobado { background-color: #d4edda; color: #155724; }
+    .status-rechazado { background-color: #f8d7da; color: #721c24; }
+
+    .action-form {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f8f9fa;
+        padding: 5px;
+        border-radius: 50px;
+        width: fit-content;
+    }
+    
+    .select-status {
+        border: none;
+        background: transparent;
+        font-size: 0.85rem;
+        color: #555;
+        padding: 5px 10px;
+        outline: none;
+        cursor: pointer;
+    }
+
+    .btn-save-status {
+        background-color: #1a1a1a;
+        color: white;
+        border: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+        cursor: pointer;
+    }
+    .btn-save-status:hover { background-color: #d4af37; }
+
+    .btn-delete-row {
+        color: #dc3545;
+        background: white;
+        border: 1px solid #f5c6cb;
+        width: 35px; height: 35px;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        transition: 0.2s;
+    }
+    .btn-delete-row:hover {
+        background-color: #dc3545;
+        color: white;
+    }
+
+</style>
+
+<div class="container">
+    <div class="admin-container">
+        
+        <div class="admin-header">
+            <div>
+                <h1 class="admin-title">Panel de Administración</h1>
+                <p class="admin-subtitle">Gestiona las publicaciones y moderación de contenido.</p>
+            </div>
+            <div class="text-end d-none d-md-block">
+                <span class="display-6 fw-bold" style="font-family: 'Poppins';">{{ productos|length }}</span>
+                <div class="small text-muted text-uppercase">Items Totales</div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table-admin">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Vendedor</th>
+                        <th>Precio</th>
+                        <th class="text-center">Estado</th>
+                        <th>Acción Rápida</th>
+                        <th class="text-center">Eliminar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in productos %}
+                    <tr class="{% if p.estado == 'pendiente' %}row-pending{% endif %}">
+                        
+                        <td>
+                            <div class="product-name">{{ p.nombre }}</div>
+                            <a href="{% url 'detalle_producto' p.id %}" target="_blank" class="product-link">
+                                Ver Detalles ↗
+                            </a>
+                        </td>
+                        
+                        <td>
+                            <div class="fw-bold text-dark">
+                                {% if p.usuario %}
+                                    @{{ p.usuario.username }}
+                                {% else %}
+                                    Admin
+                                {% endif %}
+                            </div>
+                            <div class="small text-muted">ID: {{ p.id }}</div>
+                        </td>
+
+                        <td class="fw-bold text-dark">${{ p.precio }}</td>
+                        
+                        <td class="text-center">
+                            {% if p.estado == 'pendiente' %}
+                                <span class="badge-status status-pendiente">Pendiente</span>
+                            {% elif p.estado == 'aprobado' %}
+                                <span class="badge-status status-aprobado">Aprobado</span>
+                            {% else %}
+                                <span class="badge-status status-rechazado">Rechazado</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <form method="post" action="{% url 'actualizar_estado_producto' p.id %}">
+                                {% csrf_token %}
+                                <div class="action-form">
+                                    <select name="nuevo_estado" class="select-status">
+                                        <option value="pendiente" {% if p.estado == 'pendiente' %}selected{% endif %}>⏳ Revisión</option>
+                                        <option value="aprobado" {% if p.estado == 'aprobado' %}selected{% endif %}>✅ Aprobar</option>
+                                        <option value="rechazado" {% if p.estado == 'rechazado' %}selected{% endif %}>🚫 Rechazar</option>
+                                    </select>
+                                    <button type="submit" class="btn-save-status" title="Guardar estado">✓</button>
+                                </div>
+                            </form>
+                        </td>
+
+                        <td class="text-center">
+                            <form method="post" action="{% url 'admin_eliminar_producto' p.id %}" onsubmit="return confirm('⚠️ ¿Estás SEGURO? Esta acción borrará el producto de la base de datos permanentemente.');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-delete-row" title="Eliminar permanentemente">
+                                    🗑️
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            No hay productos registrados en el sistema.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ producto.nombre }} - Fashion Store{% endblock %}
+
+{% block content %}
+
+<style>
+    .clasificacion { direction: rtl; unicode-bidi: bidi-override; font-size: 24px; display: inline-block; }
+    .clasificacion input { display: none; }
+    .clasificacion label { color: #ddd; cursor: pointer; display: inline-block; padding: 0 2px; transition: color 0.2s;}
+    .clasificacion label:hover,
+    .clasificacion label:hover ~ label,
+    .clasificacion input:checked ~ label { color: #d4af37; } 
+
+    .estrellas-static { color: #d4af37; font-size: 1.1rem; letter-spacing: 2px; }
+    .estrellas-vacias { color: #e0e0e0; }
+
+    .product-container {
+        padding: 3rem 0;
+    }
+
+    .product-image-container {
+        background-color: #f8f8f8;
+        border-radius: 8px;
+        overflow: hidden;
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+        position: relative; 
+    }
+    
+    .detail-img {
+        width: 100%;
+        height: auto;
+        max-height: 700px;
+        object-fit: contain;
+    }
+
+    .offer-badge-large {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background-color: #dc3545;
+        color: white;
+        padding: 8px 15px;
+        font-size: 1rem;
+        font-weight: 700;
+        border-radius: 4px;
+        box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        z-index: 10;
+    }
+
+    .product-info-col {
+        position: sticky;
+        top: 100px;
+        height: fit-content;
+        padding-left: 2rem;
+    }
+
+    .detail-category {
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 0.8rem;
+        color: #999;
+        margin-bottom: 0.5rem;
+    }
+
+    .detail-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: #1a1a1a;
+    }
+
+    .detail-price-box {
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 1.5rem;
+    }
+    
+    .price-old {
+        text-decoration: line-through;
+        color: #999;
+        font-size: 1.3rem;
+        margin-right: 10px;
+    }
+    
+    .price-new {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #dc3545; 
+    }
+    
+    .price-normal {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+
+    .detail-desc {
+        font-size: 0.95rem;
+        line-height: 1.8;
+        color: #555;
+        margin-bottom: 2rem;
+    }
+
+    .btn-buy-now {
+        background-color: #d4af37;
+        color: white;
+        width: 100%;
+        padding: 15px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        border: none;
+        margin-bottom: 10px;
+        transition: 0.3s;
+    }
+    .btn-buy-now:hover { background-color: #b59020; color: white; }
+
+    .btn-add-cart-detail {
+        background-color: #1a1a1a;
+        color: white;
+        width: 100%;
+        padding: 15px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        border: none;
+        transition: 0.3s;
+    }
+    .btn-add-cart-detail:hover { background-color: #333; color: white; }
+
+    .reviews-section {
+        margin-top: 4rem;
+        border-top: 1px solid #eee;
+        padding-top: 3rem;
+    }
+    .review-card {
+        background: #fff;
+        border: 1px solid #f0f0f0;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        border-radius: 8px;
+    }
+    .avatar-circle {
+        width: 40px; height: 40px;
+        background-color: #1a1a1a;
+        color: white;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+    .review-date {
+        font-size: 0.75rem;
+        color: #999;
+        text-transform: uppercase;
+    }
+
+    @media (max-width: 768px) {
+        .product-info-col { padding-left: 0; margin-top: 2rem; position: static; }
+        .detail-title { font-size: 2rem; }
+    }
+</style>
+
+<div class="container mt-3">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if producto.obj.estado == 'pendiente' %}
+        <div class="alert alert-warning text-center fw-bold shadow-sm">
+            ⚠️ Publicación en revisión (Pendiente). No visible al público.
+        </div>
+    {% elif producto.obj.estado == 'rechazado' %}
+        <div class="alert alert-danger text-center fw-bold shadow-sm">
+            🚫 Publicación rechazada.
+        </div>
+    {% endif %}
+</div>
+
+<div class="container product-container">
+    <div class="row">
+        
+        <div class="col-md-7 mb-4">
+            <div class="product-image-container">
+                {% if producto.obj.tiene_descuento %}
+                    <div class="offer-badge-large">
+                        -{{ producto.obj.descuento }}% OFF
+                    </div>
+                {% endif %}
+
+                <img src="{{ producto.imagen_src }}" alt="{{ producto.nombre }}" class="detail-img">
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="product-info-col">
+                
+                <div class="detail-category">
+                    Catálogo / {% if producto.usuario %} {{ producto.usuario.username }} {% else %} Oficial {% endif %}
+                </div>
+
+                <h1 class="detail-title">{{ producto.nombre }}</h1>
+
+                <div class="mb-3 d-flex align-items-center">
+                    {% if producto.promedio %}
+                        <span class="estrellas-static me-2">
+                            {% if producto.promedio >= 1 %}★{% else %}☆{% endif %}
+                            {% if producto.promedio >= 2 %}★{% else %}☆{% endif %}
+                            {% if producto.promedio >= 3 %}★{% else %}☆{% endif %}
+                            {% if producto.promedio >= 4 %}★{% else %}☆{% endif %}
+                            {% if producto.promedio >= 5 %}★{% else %}☆{% endif %}
+                        </span>
+                        <span class="fw-bold me-2">{{ producto.promedio|floatformat:1 }}</span>
+                        <span class="text-muted small">({{ resenas.count }} opiniones)</span>
+                    {% else %}
+                        <span class="text-muted small">Sé el primero en opinar</span>
+                    {% endif %}
+                </div>
+
+                <div class="detail-price-box">
+                    {% if producto.obj.tiene_descuento %}
+                        <div>
+                            <span class="price-old">${{ producto.obj.precio }}</span>
+                            <span class="badge bg-danger rounded-pill align-top mb-1">AHORRAS {{ producto.obj.descuento }}%</span>
+                        </div>
+                        <div class="price-new">
+                            ${{ producto.obj.precio_con_iva }}
+                        </div>
+                        <div class="text-muted small mt-1">Precio final (IVA incluido)</div>
+                    {% else %}
+                        <div class="price-normal">
+                            ${{ producto.precio }} <span style="font-size: 1rem; color: #999;">CLP</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="detail-desc">
+                    {{ producto.descripcion }}
+                    <br><br>
+                    <small class="text-muted">SKU: {{ producto.obj.sku }}</small>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="{% url 'comprar' producto.obj.id %}" class="btn btn-buy-now">
+                        Comprar Ahora
+                    </a>
+
+                    <form method="post" action="{% url 'agregar_carrito' producto.obj.id %}">
+                        {% csrf_token %}
+                        <div class="d-flex gap-2">
+                            <input type="number" name="qty" value="1" min="1" class="form-control text-center" style="width: 70px; height: 54px; font-weight: bold;">
+                            <button type="submit" class="btn btn-add-cart-detail">
+                                Agregar a la Bolsa
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="mt-3 text-center">
+                    <a href="{% url 'index' %}" class="text-muted text-decoration-none small">
+                        ← Seguir comprando
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center reviews-section">
+        <div class="col-md-8">
+            <h3 class="text-center mb-5" style="font-family: 'Playfair Display', serif;">Opiniones de Clientes</h3>
+
+            {% if user.is_authenticated %}
+                <div class="card mb-5 border-0 shadow-sm bg-light">
+                    <div class="card-body p-4">
+                        <h5 class="card-title mb-3">Escribe tu opinión</h5>
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-2">
+                                <label class="small text-muted d-block mb-1">Calificación:</label>
+                                <div class="clasificacion">
+                                    <input id="radio5" type="radio" name="calificacion" value="5" checked><label for="radio5">★</label>
+                                    <input id="radio4" type="radio" name="calificacion" value="4"><label for="radio4">★</label>
+                                    <input id="radio3" type="radio" name="calificacion" value="3"><label for="radio3">★</label>
+                                    <input id="radio2" type="radio" name="calificacion" value="2"><label for="radio2">★</label>
+                                    <input id="radio1" type="radio" name="calificacion" value="1"><label for="radio1">★</label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                {{ form.comentario }}
+                            </div>
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-dark px-4">Publicar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-light text-center border">
+                    <a href="{% url 'login' %}" class="fw-bold text-dark">Inicia sesión</a> para dejar tu opinión.
+                </div>
+            {% endif %}
+
+            {% for resena in resenas %}
+                <div class="review-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-circle me-3">
+                                {{ resena.usuario.username|first|upper }}
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ resena.usuario.username }}</h6>
+                                <div class="text-warning small">
+                                    {% if resena.calificacion >= 1 %}★{% else %}☆{% endif %}
+                                    {% if resena.calificacion >= 2 %}★{% else %}☆{% endif %}
+                                    {% if resena.calificacion >= 3 %}★{% else %}☆{% endif %}
+                                    {% if resena.calificacion >= 4 %}★{% else %}☆{% endif %}
+                                    {% if resena.calificacion == 5 %}★{% else %}☆{% endif %}
+                                    
+                                    <span class="text-muted ms-1" style="font-size: 0.8rem">({{ resena.calificacion }}.0)</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-end">
+                            <div class="review-date">{{ resena.fecha_creacion|date:"d M Y" }}</div>
+                            <div class="review-date" style="font-size: 0.7rem;">{{ resena.fecha_creacion|date:"H:i" }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3 text-secondary">
+                        {{ resena.comentario|linebreaks }}
+                    </div>
+
+                    {% if request.user == resena.usuario %}
+                        <div class="mt-2 text-end">
+                            <a href="{% url 'editar_resena' resena.id %}" class="text-muted small me-2 text-decoration-none">Editar</a>
+                            <a href="{% url 'eliminar_resena' resena.id %}" class="text-danger small text-decoration-none" onclick="return confirm('¿Borrar?');">Eliminar</a>
+                        </div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <div class="text-center text-muted py-5">
+                    <p>Este producto aún no tiene reseñas.</p>
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

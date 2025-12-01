@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Reseña - Fashion Store{% endblock %}
+
+{% block content %}
+
+<style>
+    .clasificacion { direction: rtl; unicode-bidi: bidi-override; font-size: 30px; display: inline-block; }
+    .clasificacion input { display: none; }
+    .clasificacion label { color: #ccc; cursor: pointer; display: inline-block; padding: 0 2px;}
+    .clasificacion label:hover,
+    .clasificacion label:hover ~ label,
+    .clasificacion input:checked ~ label { color: #f39c12; }
+</style>
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">Editar tu comentario</h4>
+            </div>
+            <div class="card-body">
+                
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        {{ form.errors }}
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-bold d-block">Tu calificación:</label>
+                        <div class="clasificacion">
+                            <input id="radio5" type="radio" name="calificacion" value="5" 
+                                   {% if resena.calificacion == 5 %}checked{% endif %}>
+                            <label for="radio5">★</label>
+
+                            <input id="radio4" type="radio" name="calificacion" value="4" 
+                                   {% if resena.calificacion == 4 %}checked{% endif %}>
+                            <label for="radio4">★</label>
+
+                            <input id="radio3" type="radio" name="calificacion" value="3" 
+                                   {% if resena.calificacion == 3 %}checked{% endif %}>
+                            <label for="radio3">★</label>
+
+                            <input id="radio2" type="radio" name="calificacion" value="2" 
+                                   {% if resena.calificacion == 2 %}checked{% endif %}>
+                            <label for="radio2">★</label>
+
+                            <input id="radio1" type="radio" name="calificacion" value="1" 
+                                   {% if resena.calificacion == 1 %}checked{% endif %}>
+                            <label for="radio1">★</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tu opinión:</label>
+                        {{ form.comentario }}
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'detalle_producto' resena.producto.id %}" class="btn btn-secondary me-md-2">Cancelar</a>
+                        <button type="submit" class="btn btn-success">Guardar Cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

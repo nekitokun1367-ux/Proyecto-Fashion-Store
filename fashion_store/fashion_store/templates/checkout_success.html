@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Compra Realizada - Fashion Store{% endblock %}
+{% block content %}
+<h2 class="text-center mt-4 mb-4">Compra realizada</h2>
+
+{% if pedido %}
+<p class="text-center">
+  Pedido registrado. ID: {{ pedido.id }}
+  {% if pedido.fecha_pedido %} — Fecha: {{ pedido.fecha_pedido }}{% endif %}
+</p>
+{% else %}
+<p class="text-center">Compra procesada (no se pudo registrar pedido en base de datos).</p>
+{% endif %}
+
+<div class="container mt-4">
+  <h5>Resumen</h5>
+  <ul class="list-group mb-3">
+    {% for it in items %}
+  <li class="list-group-item d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+      <img src="{{ it.imagen_src }}" alt="{{ it.producto.nombre }}"
+           class="img-thumbnail me-2"
+           style="width:64px; height:64px; object-fit:cover;">
+      <div>
+        <strong>{{ it.producto.nombre }}</strong><br>
+        <small class="text-muted">Cantidad: {{ it.cantidad }}</small>
+      </div>
+    </div>
+    <span>{{ it.subtotal }} CLP</span>
+  </li>
+{% endfor %}
+    <li class="list-group-item d-flex justify-content-between">
+      <strong>Total</strong>
+      <strong>{{ total }} CLP</strong>
+    </li>
+  </ul>
+
+  <div class="text-center">
+    <a href="{% url 'index' %}" class="btn btn-primary">Volver al catálogo</a>
+  </div>
+</div>
+{% endblock %}

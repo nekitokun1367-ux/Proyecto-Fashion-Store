@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Iniciar Sesión - Fashion Store{% endblock %}
+
+{% block content %}
+
+<style>
+    nav, footer, .navbar-cart { display: none !important; }
+    
+    .main-container {
+        padding: 0;
+        max-width: 100%;
+        margin: 0;
+        height: 100vh;
+        overflow: hidden; 
+    }
+
+    .auth-wrapper {
+        display: flex;
+        height: 100vh;
+        width: 100%;
+    }
+
+    .auth-image-side {
+        flex: 1;
+        background-image: url('https://images.unsplash.com/photo-1469334031218-e382a71b716b?q=80&w=2070&auto=format&fit=crop');
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        display: none; 
+    }
+    
+    .auth-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.3);
+        display: flex;
+        align-items: flex-end;
+        padding: 3rem;
+    }
+    
+    .overlay-text {
+        color: white;
+        font-family: 'Playfair Display', serif;
+    }
+
+    .auth-form-side {
+        flex: 1;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        position: relative;
+        flex-direction: column;
+    }
+
+    .auth-card {
+        width: 100%;
+        max-width: 400px;
+        text-align: center;
+    }
+
+    .brand-logo {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        color: #1a1a1a;
+        letter-spacing: 2px;
+        text-decoration: none;
+        display: block;
+        cursor: default;
+    }
+
+    .auth-heading {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #999;
+        margin-bottom: 2rem;
+    }
+
+    .auth-form-side input, .auth-form-side select {
+        width: 100%;
+        padding: 10px 5px;
+        margin-bottom: 5px;
+        border: none;
+        border-bottom: 1px solid #ddd;
+        border-radius: 0;
+        background: transparent;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+    .auth-form-side input:focus {
+        border-bottom-color: #1a1a1a;
+    }
+    .auth-form-side label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: #888;
+        margin-bottom: 2px;
+        display: block;
+        text-align: left;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-auth {
+        background-color: #1a1a1a;
+        color: white;
+        width: 100%;
+        padding: 12px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border: none;
+        margin-top: 1.5rem;
+        transition: 0.3s;
+    }
+    .btn-auth:hover {
+        background-color: #d4af37;
+        color: white;
+    }
+
+    .auth-footer {
+        margin-top: 2rem;
+        font-size: 0.85rem;
+        color: #666;
+    }
+    .auth-link {
+        color: #1a1a1a;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .auth-link:hover {
+        text-decoration: underline;
+    }
+
+    @media (min-width: 992px) {
+        .auth-image-side { display: block; }
+    }
+</style>
+
+<div class="auth-wrapper">
+    
+    <div class="auth-image-side">
+        <div class="auth-overlay">
+            <div class="overlay-text">
+                <h2 class="display-4 fst-italic">Estilo Atemporal</h2>
+                <p>Accede a tu cuenta para gestionar tus pedidos y favoritos.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-form-side">
+        
+        <div class="auth-card">
+            <span class="brand-logo">FASHION STORE</span>
+            
+            <p class="auth-heading">Bienvenido de nuevo</p>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                    <div class="mb-4 text-start">
+                        <label>{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="text-danger small mt-1">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn-auth">
+                    Entrar
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                ¿No tienes una cuenta? <br>
+                <a href="{% url 'register' %}" class="auth-link">Regístrate aquí</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

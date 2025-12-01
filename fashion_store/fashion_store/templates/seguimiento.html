@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block title %}Seguimiento #{{ pedido.id }} - Fashion Store{% endblock %}
+
+{% block content %}
+
+<style>
+    .tracking-container {
+        max-width: 900px;
+        margin: 4rem auto;
+    }
+
+    .tracking-header {
+        text-align: center;
+        margin-bottom: 4rem;
+    }
+    .tracking-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        color: #1a1a1a;
+    }
+    .tracking-subtitle {
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.8rem;
+    }
+
+    .stepper-wrapper {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4rem;
+        position: relative;
+    }
+    
+    .stepper-wrapper::before {
+        content: '';
+        position: absolute;
+        top: 20px; 
+        left: 5%;
+        right: 5%;
+        height: 2px;
+        background: #e0e0e0;
+        z-index: 1;
+    }
+
+    .stepper-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        z-index: 2;
+    }
+
+    .step-counter {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 50%;
+        background: #fff;
+        border: 2px solid #e0e0e0;
+        margin-bottom: 10px;
+        color: #ccc;
+        font-weight: bold;
+        font-size: 1.2rem;
+        transition: 0.3s;
+    }
+
+    .step-name {
+        font-size: 0.8rem;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .stepper-item.completed .step-counter {
+        background-color: #1a1a1a;
+        border-color: #1a1a1a;
+        color: white;
+    }
+    .stepper-item.completed .step-name {
+        color: #1a1a1a;
+    }
+    
+    .stepper-item.active .step-counter {
+        border-color: #d4af37;
+        color: #d4af37;
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.2); 
+    }
+    .stepper-item.active .step-name {
+        color: #d4af37;
+        font-weight: 700;
+    }
+
+    .order-details-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        overflow: hidden;
+        border: 1px solid #f9f9f9;
+    }
+
+    .details-header {
+        background: #1a1a1a;
+        color: white;
+        padding: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .details-body {
+        padding: 2rem;
+    }
+
+    .info-group {
+        margin-bottom: 1.5rem;
+    }
+    .info-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: #999;
+        letter-spacing: 1px;
+        margin-bottom: 5px;
+    }
+    .info-value {
+        font-size: 1rem;
+        color: #1a1a1a;
+        font-weight: 500;
+    }
+
+    .item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #f4f4f4;
+    }
+    .item-row:last-child { border-bottom: none; }
+    
+    .item-img-small {
+        width: 50px; height: 50px;
+        border-radius: 4px;
+        object-fit: cover;
+        margin-right: 15px;
+        background-color: #f4f4f4;
+    }
+
+    .btn-back-history {
+        display: inline-block;
+        margin-top: 2rem;
+        color: #666;
+        text-decoration: none;
+        font-size: 0.9rem;
+        border-bottom: 1px solid transparent;
+        transition: 0.3s;
+        padding-bottom: 2px;
+    }
+    .btn-back-history:hover {
+        color: #1a1a1a;
+        border-bottom-color: #1a1a1a;
+    }
+
+    @media (max-width: 768px) {
+        .step-name { font-size: 0.6rem; }
+        .step-counter { width: 30px; height: 30px; font-size: 0.9rem; }
+        .details-body .row > div { margin-bottom: 2rem; } 
+    }
+</style>
+
+<div class="container tracking-container">
+    
+    <div class="tracking-header">
+        <h1 class="tracking-title">Seguimiento de Pedido</h1>
+        <p class="tracking-subtitle">Pedido #{{ pedido.id }} • Realizado el {{ pedido.fecha_pedido|date:"d M Y" }}</p>
+    </div>
+
+    <div class="stepper-wrapper">
+        
+        <div class="stepper-item completed">
+            <div class="step-counter">✓</div>
+            <div class="step-name">Confirmado</div>
+        </div>
+
+        <div class="stepper-item {% if pedido.estado == 'En fábrica' or pedido.estado == 'Enviado' or pedido.estado == 'Entregado' %}completed{% endif %} {% if pedido.estado == 'En fábrica' %}active{% endif %}">
+            <div class="step-counter">2</div>
+            <div class="step-name">En Preparación</div>
+        </div>
+
+        <div class="stepper-item {% if pedido.estado == 'Enviado' or pedido.estado == 'Entregado' %}completed{% endif %} {% if pedido.estado == 'Enviado' %}active{% endif %}">
+            <div class="step-counter">3</div>
+            <div class="step-name">Enviado</div>
+        </div>
+
+        <div class="stepper-item {% if pedido.estado == 'Entregado' %}completed{% endif %} {% if pedido.estado == 'Entregado' %}active{% endif %}">
+            <div class="step-counter">4</div>
+            <div class="step-name">Entregado</div>
+        </div>
+
+    </div>
+
+    <div class="order-details-card">
+        <div class="details-header">
+            <span class="text-uppercase small" style="letter-spacing: 2px;">Resumen del Envío</span>
+            <span class="badge bg-light text-dark border border-white">{{ pedido.estado }}</span>
+        </div>
+        
+        <div class="details-body">
+            <div class="row">
+                <div class="col-md-6 border-end">
+                    <div class="info-group">
+                        <div class="info-label">Cliente</div>
+                        <div class="info-value">{{ pedido.nombre_cliente }}</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Dirección de Entrega</div>
+                        <div class="info-value">{{ pedido.direccion }}</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Contacto</div>
+                        <div class="info-value">{{ pedido.telefono }}</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Método de Pago</div>
+                        <div class="info-value">{{ pedido.metodo_pago }}</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 ps-md-4">
+                    <div class="info-label mb-3">Artículos ({{ items|length }})</div>
+                    
+                    {% for item in items %}
+                    <div class="item-row">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ item.imagen_src }}" class="item-img-small" alt="img">
+                            <div>
+                                <div class="fw-bold text-dark" style="font-size: 0.9rem;">{{ item.producto.nombre }}</div>
+                                <div class="text-muted small">
+                                    {{ item.cantidad }} x ${{ item.producto.precio }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fw-bold">${{ item.subtotal }}</div>
+                    </div>
+                    {% endfor %}
+
+                    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                        <span class="text-uppercase small fw-bold text-muted align-self-center">Total Pagado</span>
+                        <span class="fs-4 fw-bold text-dark">${{ pedido.total_con_iva }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <div class="d-flex justify-content-center gap-4 mt-4">
+            <a href="{% url 'historial_pedidos' %}" class="btn-back-history">
+                ← Ver mi historial
+            </a>
+            <a href="{% url 'index' %}" class="btn-back-history">
+                Volver al inicio
+            </a>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

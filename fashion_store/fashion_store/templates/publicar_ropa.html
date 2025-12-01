@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Vender Prenda - Fashion Store{% endblock %}
+
+{% block content %}
+
+<style>
+    .publish-container {
+        max-width: 700px;
+        margin: 3rem auto;
+        background: white;
+        padding: 3rem;
+        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    }
+
+    .publish-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+    .publish-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        color: #1a1a1a;
+    }
+    .publish-subtitle {
+        color: #888;
+        font-size: 0.9rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label-fashion {
+        display: block;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #888;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+
+    .form-control-fashion {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+        font-family: 'Poppins', sans-serif;
+        transition: border-color 0.3s;
+        background-color: #fcfcfc;
+    }
+    .form-control-fashion:focus {
+        border-color: #1a1a1a;
+        outline: none;
+        background-color: #fff;
+    }
+
+    .file-upload-wrapper {
+        position: relative;
+        width: 100%;
+        height: 250px; 
+        border: 2px dashed #ddd;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        background-color: #f9f9f9;
+        transition: 0.3s;
+        cursor: pointer;
+        margin-bottom: 2rem;
+        overflow: hidden; 
+    }
+    .file-upload-wrapper:hover {
+        border-color: #d4af37;
+        background-color: #fffbf0;
+    }
+    
+    .file-upload-input {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+        z-index: 10;
+    }
+    
+    .upload-icon {
+        font-size: 2rem;
+        color: #ccc;
+        margin-bottom: 10px;
+    }
+    .upload-text {
+        font-size: 0.9rem;
+        color: #666;
+    }
+    .upload-hint {
+        font-size: 0.7rem;
+        color: #999;
+        margin-top: 5px;
+    }
+
+    .btn-publish {
+        width: 100%;
+        background-color: #1a1a1a;
+        color: white;
+        padding: 15px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 600;
+        border: none;
+        margin-top: 1rem;
+        transition: 0.3s;
+    }
+    .btn-publish:hover {
+        background-color: #198754; 
+        color: white;
+    }
+
+    .btn-cancel {
+        display: block;
+        text-align: center;
+        margin-top: 1.5rem;
+        color: #999;
+        text-decoration: none;
+        font-size: 0.85rem;
+    }
+    .btn-cancel:hover { color: #1a1a1a; }
+
+    #preview-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain; 
+        padding: 10px;
+        display: none; 
+        z-index: 5;
+    }
+    .upload-content {
+        text-align: center;
+        z-index: 1;
+    }
+
+</style>
+
+<div class="container">
+    <div class="publish-container">
+        
+        <div class="publish-header">
+            <h1 class="publish-title">Vender una Prenda</h1>
+            <p class="publish-subtitle">Completa los detalles para enviar tu producto a revisión.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label-fashion">Fotografía del Producto</label>
+                <div class="file-upload-wrapper" id="drop-area">
+                    <input type="file" name="imagen" class="file-upload-input" accept="image/*" onchange="previewFile()">
+                    
+                    <div class="upload-content" id="upload-content">
+                        <div class="upload-icon">📷</div>
+                        <div class="upload-text">Haz clic aquí para subir la foto</div>
+                        <div class="upload-hint">Formatos: JPG, PNG.</div>
+                    </div>
+                    
+                    <img id="preview-img" alt="Vista previa">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group">
+                        <label class="form-label-fashion">Nombre del Producto</label>
+                        <input type="text" name="nombre" class="form-control-fashion" placeholder="Ej: Chaqueta de Cuero" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="form-label-fashion">Precio</label>
+                        <input type="number" name="precio" class="form-control-fashion" placeholder="$ 0" min="1" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label-fashion">Descripción</label>
+                <textarea name="descripcion" rows="4" class="form-control-fashion" placeholder="Describe el material, estado, talla..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-publish">
+                Enviar para Revisión
+            </button>
+
+            <a href="{% url 'mis_publicaciones' %}" class="btn-cancel">Cancelar y volver</a>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    function previewFile() {
+        const preview = document.getElementById('preview-img');
+        const content = document.getElementById('upload-content');
+        const file = document.querySelector('input[type=file]').files[0];
+        const reader = new FileReader();
+
+        reader.addEventListener("load", function () {
+            preview.src = reader.result;
+            preview.style.display = "block"; 
+            content.style.opacity = "0";     
+        }, false);
+
+        if (file) {
+            reader.readAsDataURL(file);
+        }
+    }
+</script>
+
+{% endblock %}

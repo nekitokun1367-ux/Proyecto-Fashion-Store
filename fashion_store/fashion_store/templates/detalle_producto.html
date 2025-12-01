@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Detalle de {{ producto.nombre }} - Fashion Store{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6 text-center">
+            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="img-fluid rounded shadow-sm" style="max-height:400px; object-fit:contain;">
+        </div>
+
+        <div class="col-md-6">
+            <h2>{{ producto.nombre }}</h2>
+
+            <p class="text-muted" style="font-size: 0.9rem;">
+              ID: {{ producto.id }} | SKU: {{ producto.sku }}
+            </p>
+
+            <p><strong>Descripción:</strong> {{ producto.descripcion|default:"Sin descripción" }}</p>
+
+            <p><strong>Precio sin IVA:</strong> ${{ producto.precio }} CLP</p>
+            <p><strong>IVA (19%):</strong> ${{ producto.iva }} CLP</p>
+            <p><strong>Precio con IVA:</strong> ${{ producto.precio_con_iva }} CLP</p>
+
+            <form method="post" action="{% url 'agregar_carrito' producto.id %}" class="mt-3">
+                {% csrf_token %}
+                <div class="input-group" style="max-width:200px;">
+                    <input type="number" name="qty" value="1" min="1" class="form-control" />
+                    <button type="submit" class="btn btn-primary">Agregar al carrito</button>
+                </div>
+            </form>
+
+            <div class="mt-3">
+                <a href="{% url 'index' %}" class="btn btn-outline-secondary">Volver al catálogo</a>
+            </div>
+
+            {% if producto.usuario == request.user %}
+            <form method="post" action="{% url 'eliminar_producto' producto.id %}" class="mt-3">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Eliminar publicación</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

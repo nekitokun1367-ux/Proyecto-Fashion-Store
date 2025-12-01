@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Registro - Fashion Store{% endblock %}
+
+{% block content %}
+
+<style>
+    nav, footer, .navbar-cart { display: none !important; }
+    
+    .main-container {
+        padding: 0; max-width: 100%; margin: 0; height: 100vh; overflow: hidden;
+    }
+
+    .auth-wrapper { display: flex; height: 100vh; width: 100%; }
+
+    .auth-image-side {
+        flex: 1;
+        background-image: url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2070&auto=format&fit=crop');
+        background-size: cover; background-position: center;
+        position: relative; display: none;
+    }
+    
+    .auth-overlay {
+        position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.2);
+        display: flex; align-items: flex-end; padding: 3rem;
+    }
+    
+    .overlay-text { color: white; font-family: 'Playfair Display', serif; }
+
+    .auth-form-side {
+        flex: 1; background: white;
+        display: flex; align-items: center; justify-content: center;
+        padding: 2rem; position: relative;
+        overflow-y: auto; 
+    }
+
+    .auth-card { width: 100%; max-width: 450px; text-align: center; margin: auto; }
+
+    .brand-logo {
+        font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700;
+        margin-bottom: 1.5rem; color: #1a1a1a; letter-spacing: 2px;
+        text-decoration: none; display: block;
+    }
+
+    .auth-heading {
+        font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;
+        color: #999; margin-bottom: 2rem;
+    }
+
+    .auth-form-side input, .auth-form-side select {
+        width: 100%; padding: 10px 5px; margin-bottom: 5px;
+        border: none; border-bottom: 1px solid #ddd;
+        border-radius: 0; background: transparent; outline: none;
+        transition: border-color 0.3s;
+    }
+    .auth-form-side input:focus { border-bottom-color: #d4af37; }
+    .auth-form-side label {
+        font-size: 0.75rem; text-transform: uppercase; color: #888;
+        margin-bottom: 2px; display: block; text-align: left; letter-spacing: 0.5px;
+    }
+
+    .btn-auth {
+        background-color: #1a1a1a; color: white; width: 100%;
+        padding: 12px; text-transform: uppercase; letter-spacing: 2px;
+        font-size: 0.8rem; font-weight: 600; border: none;
+        margin-top: 1rem; transition: 0.3s;
+    }
+    .btn-auth:hover { background-color: #d4af37; color: white; }
+
+    .auth-footer { margin-top: 2rem; font-size: 0.85rem; color: #666; }
+    .auth-link { color: #1a1a1a; font-weight: 600; text-decoration: none; }
+    
+    .btn-back {
+        position: absolute; top: 20px; left: 20px;
+        color: #999; text-decoration: none; font-size: 0.9rem;
+    }
+
+    #password-requirements {
+        list-style: none; padding: 0; text-align: left;
+        background: #f9f9f9; padding: 15px; border-radius: 8px;
+        margin-top: 10px;
+    }
+    #password-requirements li {
+        font-size: 0.75rem; margin-bottom: 5px; color: #999; transition: 0.3s;
+    }
+    #password-requirements li.text-success { color: #198754 !important; }
+    #password-requirements li.text-danger { color: #dc3545 !important; }
+    
+    #password-requirements li.text-success::before { content: "✓ "; font-weight: bold; }
+    #password-requirements li.text-danger::before { content: "○ "; }
+
+    @media (min-width: 992px) { .auth-image-side { display: block; } }
+</style>
+
+<div class="auth-wrapper">
+    
+    <div class="auth-image-side">
+        <div class="auth-overlay">
+            <div class="overlay-text">
+                <h2 class="display-4 fst-italic">Únete a nosotros</h2>
+                <p>Sé parte de la comunidad de moda más exclusiva.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-form-side">
+        <a href="{% url 'index' %}" class="btn-back">← Inicio</a>
+
+        <div class="auth-card">
+            <a href="{% url 'index' %}" class="brand-logo">FASHION STORE</a>
+            <p class="auth-heading">Crear nueva cuenta</p>
+
+            <form method="post" id="registerForm">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                    <div class="mb-3 text-start">
+                        <label>{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="text-danger small mt-1">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <div class="mb-4">
+                    <p class="small text-muted text-start mb-1">Tu contraseña debe tener:</p>
+                    <ul id="password-requirements">
+                        <li id="req-length" class="text-danger">Al menos 8 caracteres</li>
+                        <li id="req-upper" class="text-danger">Una letra mayúscula</li>
+                        <li id="req-lower" class="text-danger">Una letra minúscula</li>
+                        <li id="req-number" class="text-danger">Un número</li>
+                        <li id="req-special" class="text-danger">Un carácter especial (!@#$%^&*)</li>
+                    </ul>
+                </div>
+
+                <button type="submit" class="btn-auth">Registrarse</button>
+            </form>
+
+            <div class="auth-footer">
+                ¿Ya eres miembro? <br>
+                <a href="{% url 'login' %}" class="auth-link">Inicia sesión aquí</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const passwordField = document.querySelector("input[type='password']"); 
+        
+        if (!passwordField) return;
+
+        passwordField.addEventListener("input", function() {
+            const value = passwordField.value;
+            
+            const updateReq = (id, valid) => {
+                const el = document.getElementById(id);
+                if(el) el.className = valid ? "text-success" : "text-danger";
+            };
+
+            updateReq("req-length", value.length >= 8);
+            updateReq("req-upper", /[A-Z]/.test(value));
+            updateReq("req-lower", /[a-z]/.test(value));
+            updateReq("req-number", /\d/.test(value));
+            updateReq("req-special", /[!@#$%^&*]/.test(value));
+        });
+    });
+</script>
+
+{% endblock %}
